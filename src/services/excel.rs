@@ -971,7 +971,14 @@ fn fragile_features(file: &Path) -> Vec<(String, usize)> {
         return Vec::new();
     };
 
-    let names: Vec<String> = archive.file_names().map(str::to_string).collect();
+    // zip 9 reports each name as a Result because the raw bytes are not guaranteed to
+    // be UTF-8; a name we cannot read cannot be counted, and this guard only ever
+    // under-reports (it returns an empty vec for anything unreadable anyway).
+    let names: Vec<String> = archive
+        .file_names()
+        .filter_map(Result::ok)
+        .map(|name| name.into_owned())
+        .collect();
     let mut found: Vec<(String, usize)> = Vec::new();
     for (prefix, label) in FRAGILE_PARTS {
         // Count only the parts themselves, not their _rels companions, so "2 charts"
