@@ -220,7 +220,8 @@ fn load_packages() -> Result<Vec<SkillPackage>, AppError> {
         if !file.is_file() {
             continue;
         }
-        let name = normalize_archive_name(file.name())?;
+        let raw_name = file.name().map_err(zip_error("load"))?;
+        let name = normalize_archive_name(&raw_name)?;
         let Some((package_name, _)) = name.split_once('/') else {
             continue;
         };
@@ -431,11 +432,12 @@ fn extract_package(package_name: &str, target_dir: &Path) -> Result<(), AppError
 
     for index in 0..archive.len() {
         let mut file = archive.by_index(index).map_err(zip_error("extract"))?;
-        if !file.is_file() || !file.name().starts_with(&package_prefix) {
+        let raw_name = file.name().map_err(zip_error("extract"))?;
+        if !file.is_file() || !raw_name.starts_with(&package_prefix) {
             continue;
         }
 
-        let archive_name = normalize_archive_name(file.name())?;
+        let archive_name = normalize_archive_name(&raw_name)?;
         let relative = archive_name
             .strip_prefix(&package_prefix)
             .expect("file matched package prefix");
