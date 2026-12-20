@@ -4,6 +4,8 @@ All notable user-visible changes to `aai-cli` are recorded here.
 
 ## Unreleased
 
+## 0.1.5 - 2026-12-20
+
 ## 0.1.4 - 2026-12-16
 
 ## 0.1.3 - 2026-11-10
